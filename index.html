@@ -1,0 +1,966 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>2-Digit Number ± 1-Digit Number Within 20</title>
+  <style>
+    :root{
+      --bg1:#fff8f1;
+      --bg2:#eef8ff;
+      --card:#ffffff;
+      --ink:#21415f;
+      --muted:#6c86a0;
+      --line:#dbe8f4;
+      --pink:#ff8fc5;
+      --sky:#9fd8ff;
+      --red:#ff5a67;
+      --green:#35c47c;
+      --blue:#5da9ff;
+      --yellow:#ffd96c;
+      --shadow:0 14px 34px rgba(55,90,125,.12);
+      --cell:54px;
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      overflow:hidden;
+      color:var(--ink);
+      font-family:"Trebuchet MS","Comic Sans MS","Segoe UI",Arial,sans-serif;
+      background:
+        radial-gradient(circle at 14% 16%, rgba(255,255,255,.95) 0 36px, transparent 37px),
+        radial-gradient(circle at 85% 12%, rgba(255,255,255,.75) 0 28px, transparent 29px),
+        radial-gradient(circle at 74% 88%, rgba(255,255,255,.75) 0 24px, transparent 25px),
+        linear-gradient(180deg,var(--bg1),var(--bg2));
+      display:flex;
+      justify-content:center;
+      align-items:flex-start;
+    }
+
+    .wrap{
+      width:min(1500px, calc(100vw - 20px));
+      margin:8px auto 0;
+      transform-origin:top center;
+    }
+
+    .hero,.card{
+      background:rgba(255,255,255,.9);
+      border:1px solid var(--line);
+      box-shadow:var(--shadow);
+      border-radius:26px;
+    }
+
+    .hero{
+      padding:18px 20px 16px;
+      position:relative;
+      overflow:hidden;
+    }
+    .hero::before,.hero::after{
+      content:"";
+      position:absolute;
+      border-radius:999px;
+      opacity:.28;
+      pointer-events:none;
+    }
+    .hero::before{
+      width:200px;height:200px;right:-42px;top:-58px;
+      background:radial-gradient(circle,var(--pink),transparent 70%);
+    }
+    .hero::after{
+      width:220px;height:220px;left:-68px;bottom:-90px;
+      background:radial-gradient(circle,var(--sky),transparent 70%);
+    }
+
+    .hero-top{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+      position:relative;
+      z-index:1;
+    }
+
+    h1{ margin:0; font-size:clamp(24px,2.8vw,40px); line-height:1.05; }
+    .subtitle{ margin:8px 0 0; color:var(--muted); font-size:clamp(14px,1.4vw,18px); }
+
+    .badge-row{ display:flex; gap:10px; flex-wrap:wrap; }
+    .pill{
+      border:none;
+      border-radius:999px;
+      padding:12px 18px;
+      font-size:17px;
+      font-weight:800;
+      color:#21415f;
+      background:#fff;
+      box-shadow:0 6px 16px rgba(34,65,95,.09);
+      cursor:pointer;
+    }
+    .pill.active-add{ background:linear-gradient(180deg,#fff4bf,#ffd86c); }
+    .pill.active-sub{ background:linear-gradient(180deg,#ffe1ea,#ffb2c9); }
+
+    .main{ margin-top:14px; display:grid; grid-template-columns:1fr; gap:14px; }
+    .card{ padding:18px; }
+
+    .problem-bar{
+      display:grid;
+      grid-template-columns:1fr auto;
+      gap:14px;
+      align-items:center;
+      margin-bottom:12px;
+    }
+
+    .equation-box{
+      background:linear-gradient(180deg,#fffdf4,#fdf6ff);
+      border:1px solid #efe6ff;
+      border-radius:22px;
+      padding:14px 16px;
+      min-height:86px;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      gap:6px;
+    }
+
+    .eq-label{
+      color:var(--muted);
+      font-size:14px;
+      font-weight:800;
+      letter-spacing:.3px;
+      text-transform:uppercase;
+    }
+
+    .equation{ font-size:clamp(32px,4vw,56px); font-weight:900; letter-spacing:1px; }
+
+    .helper-chip{
+      min-width:260px;
+      text-align:center;
+      align-self:stretch;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      border-radius:22px;
+      padding:12px 14px;
+      color:#21415f;
+      background:linear-gradient(180deg,#effbff,#dff2ff);
+      border:1px solid #cde7ff;
+      font-weight:900;
+      font-size:18px;
+      gap:6px;
+    }
+    .helper-chip span{ font-size:14px; color:var(--muted); font-weight:800; }
+
+    .strategy-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:14px;
+      margin-bottom:12px;
+    }
+
+    .mini-card{
+      border-radius:22px;
+      padding:12px 14px;
+      border:1px solid var(--line);
+      background:linear-gradient(180deg,#ffffff,#f8fbff);
+      min-height:248px;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      align-items:center;
+      justify-content:flex-start;
+    }
+
+    .mini-title{ font-size:18px; font-weight:900; text-align:center; }
+    .icon-wrap{
+      width:112px;height:112px;display:grid;place-items:center;
+      border-radius:24px;background:linear-gradient(180deg,#fef3ff,#f0f7ff);
+      border:1px solid #e7eef8;
+    }
+    .head-svg{ width:94px; height:94px; display:block; }
+    .hands-wrap{ width:100%; min-height:136px; display:grid; place-items:center; }
+    .hands-svg{ width:min(100%, 500px); height:auto; display:block; }
+    .big-num{ font-size:56px; line-height:1; font-weight:900; }
+    .mini-note{ color:var(--muted); text-align:center; font-size:15px; font-weight:800; min-height:38px; }
+    #fingerNum,
+    #fingerNote{
+      display:none;
+    }
+
+    .bubble{
+      margin-top:2px;width:100%;min-height:88px;
+      background:linear-gradient(180deg,#f6fdff,#eef8ff);
+      border:1px solid #cfe9ff;border-radius:24px;padding:14px 18px;
+      display:grid;place-items:center;text-align:center;
+    }
+    .bubble-text{ font-size:clamp(22px,2.1vw,34px); line-height:1.15; font-weight:900; }
+    .bubble-sub{ margin-top:6px; color:var(--muted); font-size:14px; font-weight:800; }
+
+    .answer-panel{
+      margin-top:12px;
+      display:flex;
+      flex-wrap:wrap;
+      gap:12px;
+      align-items:center;
+      justify-content:center;
+      padding:14px 16px;
+      border:1px solid #d7ebff;
+      border-radius:22px;
+      background:linear-gradient(180deg,#fffefc,#f6fbff);
+    }
+    .answer-label{ font-size:18px; font-weight:900; color:var(--ink); }
+    .answer-input{
+      width:110px;height:54px;border:2px solid #bdd9f5;border-radius:16px;
+      font-size:30px;font-weight:900;text-align:center;color:var(--ink);background:#fff;outline:none;
+    }
+    .answer-input:focus{ border-color:#7bb8ff; box-shadow:0 0 0 4px rgba(123,184,255,.18); }
+    .btn-check{ background:linear-gradient(180deg,#e9ffe9,#bff3bf); }
+    .btn-clear{ background:linear-gradient(180deg,#fff2f2,#ffd8d8); }
+    .answer-feedback{ min-width:180px; font-size:18px; font-weight:900; text-align:center; color:var(--muted); }
+    .answer-feedback.ok{ color:#1d8a52; }
+    .answer-feedback.bad{ color:#c93d4d; }
+
+    .tape-top{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin:10px 0 8px; }
+    .tape-title{ font-size:20px; font-weight:900; }
+    .steps{ font-size:15px; color:var(--muted); font-weight:800; }
+
+    .tape-wrap{ position:relative; width:100%; padding-top:4px; min-height:126px; overflow-x:auto; overflow-y:hidden; }
+    .number-tape{
+      position:relative;
+      width:max-content;
+      min-width:calc(var(--cell) * 21);
+      display:flex;gap:0;margin-top:24px;margin-bottom:16px;
+    }
+    .tape-cell{
+      position:relative;width:var(--cell);height:74px;flex:0 0 var(--cell);
+      border:1px solid #d8e7f5;background:linear-gradient(180deg,#ffffff,#f6fbff);
+      display:grid;place-items:center;font-size:30px;font-weight:900;z-index:1;
+    }
+    .tape-cell:first-child{ border-radius:18px 0 0 18px; }
+    .tape-cell:last-child{ border-radius:0 18px 18px 0; }
+    .tape-cell.start::after,.tape-cell.answer::after,.tape-cell.current::before{
+      content:"";position:absolute;inset:8px;border-radius:50%;pointer-events:none;
+    }
+    .tape-cell.start::after{ border:4px solid var(--red); }
+    .tape-cell.answer::after{ border:5px solid var(--green); box-shadow:0 0 0 4px rgba(53,196,124,.14); }
+    .tape-cell.current::before{ box-shadow:inset 0 0 0 4px rgba(93,169,255,.25); }
+    .tape-overlay{ position:absolute; left:0; top:0; height:110px; pointer-events:none; overflow:visible; z-index:3; }
+
+    .controls{ display:flex; gap:12px; flex-wrap:wrap; margin-top:6px; }
+    .btn{
+      border:none;border-radius:18px;padding:14px 18px;font-size:18px;font-weight:900;
+      color:#21415f;cursor:pointer;box-shadow:0 8px 18px rgba(33,65,95,.12);
+    }
+    .btn:disabled{ opacity:.5; cursor:not-allowed; }
+    .btn-next{ background:linear-gradient(180deg,#fff0a8,#ffd96c); }
+    .btn-new{ background:linear-gradient(180deg,#e6f7ff,#bfe7ff); }
+    .btn-reset{ background:linear-gradient(180deg,#ffe7ef,#ffc7d8); }
+
+    .bottom-row{ display:none; }
+    .coach-box{ padding:14px 16px; }
+    .coach-title{ font-weight:900; font-size:21px; margin-bottom:8px; }
+    .coach-list{ display:grid; gap:10px; }
+    .coach-item{
+      display:grid;grid-template-columns:42px 1fr;gap:10px;align-items:start;
+      background:#fff;border:1px solid #e9eef6;border-radius:18px;padding:10px 12px;
+    }
+    .coach-num{
+      width:42px;height:42px;border-radius:14px;display:grid;place-items:center;
+      font-weight:900;font-size:20px;background:linear-gradient(180deg,#fff4c5,#ffe07e);
+    }
+    .coach-text{ font-size:16px; line-height:1.35; font-weight:800; color:#34526d; }
+
+    .confetti-area{
+      position:relative;min-height:100px;border-radius:24px;overflow:hidden;
+      background:linear-gradient(180deg,#f5fffb,#eefdf6);border:1px solid #d7f5e4;
+      display:grid;place-items:center;text-align:center;padding:16px;
+    }
+    .cheer{ font-size:clamp(22px,2.2vw,34px); font-weight:900; color:#1e7653; }
+    .tiny{ color:var(--muted); font-size:14px; font-weight:800; }
+    .confetti-piece{ position:absolute; width:12px; height:18px; border-radius:4px; opacity:0; }
+
+    .footer{ display:none; }
+
+    @media (max-width:980px){
+      .strategy-grid,.problem-bar,.bottom-row{ grid-template-columns:1fr; }
+      .helper-chip{ min-width:0; }
+    }
+  </style>
+  <script src="https://cdn.counter.dev/script.js" data-id="825e93b6-ce99-40ef-8bcc-125f13297433" data-utcoffset="8"></script>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div class="hero-top">
+        <div>
+          <h1>2-Digit Number ± 1-Digit Number Within 20</h1>
+          <p class="subtitle">Each question starts with a 2-digit number and adds or subtracts a 1-digit number using counting on or counting back.</p>
+        </div>
+        <div class="badge-row">
+          <button id="addBtn" class="pill active-add" type="button">➕ Addition</button>
+          <button id="subBtn" class="pill" type="button">➖ Subtraction</button>
+        </div>
+      </div>
+    </section>
+
+    <main class="main">
+      <section class="card">
+        <div class="problem-bar">
+          <div class="equation-box">
+            <div class="eq-label">Let’s solve</div>
+            <div id="equation" class="equation">12 + 4 = ?</div>
+          </div>
+          <div id="helperChip" class="helper-chip">Bigger number in the head<span>Then count on with fingers</span></div>
+        </div>
+
+        <div class="strategy-grid">
+          <div class="mini-card">
+            <div id="headTitle" class="mini-title">Head number</div>
+            <div class="icon-wrap" id="headWrap"></div>
+            <div id="headNum" class="big-num">12</div>
+            <div id="headNote" class="mini-note">Keep this number in your head.</div>
+          </div>
+
+          <div class="mini-card">
+            <div id="fingerTitle" class="mini-title">Finger number</div>
+            <div class="hands-wrap" id="handsWrap"></div>
+            <div id="fingerNum" class="big-num">4</div>
+            <div id="fingerNote" class="mini-note">Show this many fingers.</div>
+          </div>
+        </div>
+
+        <div class="bubble">
+          <div>
+            <div id="bubbleText" class="bubble-text">Press Next to start counting!</div>
+            <div id="bubbleSub" class="bubble-sub">We will move one jump at a time.</div>
+          </div>
+        </div>
+
+        <div class="answer-panel">
+          <div class="answer-label">Write the answer</div>
+          <input id="answerInput" class="answer-input" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" aria-label="Answer" />
+          <button id="checkBtn" class="btn btn-check" type="button">Check ✅</button>
+          <button id="clearAnswerBtn" class="btn btn-clear" type="button">Clear ✏️</button>
+          <div id="answerFeedback" class="answer-feedback">Count first, then check.</div>
+        </div>
+
+        <div class="tape-top">
+          <div class="tape-title">Number Tape</div>
+          <div id="stepsText" class="steps">0 jumps used</div>
+        </div>
+
+        <div class="tape-wrap">
+          <svg id="tapeSvg" class="tape-overlay" viewBox="0 0 1134 110" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <div id="numberTape" class="number-tape"></div>
+        </div>
+
+        <div class="controls">
+          <button id="nextBtn" class="btn btn-next" type="button">Next ▶</button>
+          <button id="resetBtn" class="btn btn-reset" type="button">Start Again ↺</button>
+          <button id="newBtn" class="btn btn-new" type="button">New Question ✨</button>
+        </div>
+      </section>
+
+      <section class="bottom-row">
+        <aside class="card coach-box">
+          <div class="coach-title">How to think</div>
+          <div id="coachList" class="coach-list"></div>
+        </aside>
+        <aside id="cheerBox" class="card confetti-area">
+          <div class="cheer" id="cheerText">You can do it!</div>
+          <div class="tiny" id="cheerSub">One jump at a time.</div>
+        </aside>
+      </section>
+    </main>
+
+    <div class="footer">Designed by Lim Kim Sze © 2026</div>
+  </div>
+
+  <script>
+    const TAPE_MAX = 20;
+
+    const numberTapeEl = document.getElementById('numberTape');
+    const tapeSvg = document.getElementById('tapeSvg');
+    const equationEl = document.getElementById('equation');
+    const headNumEl = document.getElementById('headNum');
+    const fingerNumEl = document.getElementById('fingerNum');
+    const headNoteEl = document.getElementById('headNote');
+    const fingerNoteEl = document.getElementById('fingerNote');
+    const bubbleTextEl = document.getElementById('bubbleText');
+    const bubbleSubEl = document.getElementById('bubbleSub');
+    const stepsTextEl = document.getElementById('stepsText');
+    const coachListEl = document.getElementById('coachList');
+    const helperChipEl = document.getElementById('helperChip');
+    const cheerTextEl = document.getElementById('cheerText');
+    const cheerSubEl = document.getElementById('cheerSub');
+    const headTitleEl = document.getElementById('headTitle');
+    const fingerTitleEl = document.getElementById('fingerTitle');
+    const headWrapEl = document.getElementById('headWrap');
+    const handsWrapEl = document.getElementById('handsWrap');
+    const answerInput = document.getElementById('answerInput');
+    const checkBtn = document.getElementById('checkBtn');
+    const clearAnswerBtn = document.getElementById('clearAnswerBtn');
+    const answerFeedback = document.getElementById('answerFeedback');
+
+    const addBtn = document.getElementById('addBtn');
+    const subBtn = document.getElementById('subBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const newBtn = document.getElementById('newBtn');
+
+    const state = {
+      mode:'add',
+      step:0,
+      question:null,
+      introDone:false,
+      speaking:false
+    };
+
+    const correctSfx = new Audio('correct.mp3');
+    const wrongSfx = new Audio('wrong.mp3');
+
+    function fitToViewport(){
+      const wrap = document.querySelector('.wrap');
+      if(!wrap) return;
+      wrap.style.transform = 'scale(1)';
+      const pad = 12;
+      const availW = Math.max(320, window.innerWidth - pad * 2);
+      const availH = Math.max(320, window.innerHeight - pad * 2);
+      const scale = Math.min(availW / wrap.scrollWidth, availH / wrap.scrollHeight, 1);
+      wrap.style.transform = `scale(${scale})`;
+    }
+
+    function randInt(min, max){ return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+    function buildAddQuestion(){
+      let a, b;
+      do{
+        a = randInt(10, 19);
+        b = randInt(1, 9);
+      }while(a + b > 20);
+      const headNum = a;
+      const fingerNum = b;
+      return {
+        mode:'add', a, b, headNum, fingerNum,
+        start:headNum, steps:fingerNum, answer:a + b,
+        original:`${a} + ${b} = ?`,
+        counted:Array.from({ length:fingerNum }, (_, i) => headNum + i + 1)
+      };
+    }
+
+    function buildSubQuestion(){
+      const a = randInt(10, 20);
+      const b = randInt(1, 9);
+      return {
+        mode:'sub', a, b, headNum:a, fingerNum:b,
+        start:a, steps:b, answer:a - b,
+        original:`${a} − ${b} = ?`,
+        counted:Array.from({ length:b }, (_, i) => a - i - 1)
+      };
+    }
+
+    function makeTape(){
+      numberTapeEl.innerHTML = '';
+      for(let n = 0; n <= TAPE_MAX; n++){
+        const cell = document.createElement('div');
+        cell.className = 'tape-cell';
+        cell.dataset.value = String(n);
+        cell.textContent = String(n);
+        numberTapeEl.appendChild(cell);
+      }
+    }
+
+    function headSVG(){
+      return `
+        <svg class="head-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="cartoon head">
+          <defs>
+            <linearGradient id="skinHead" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0%" stop-color="#ffd9bc" />
+              <stop offset="100%" stop-color="#f6bb8d" />
+            </linearGradient>
+            <linearGradient id="hairHead" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0%" stop-color="#15335f" />
+              <stop offset="100%" stop-color="#11294a" />
+            </linearGradient>
+          </defs>
+          <circle cx="60" cy="66" r="34" fill="url(#skinHead)" />
+          <path d="M26 56c0-22 16-36 39-36 16 0 30 5 39 15 7 7 11 17 11 31 0 10-3 18-8 25-3-10-11-18-24-23-15-6-31-5-44-14-8-5-11-10-13-18z" fill="url(#hairHead)" />
+          <circle cx="47" cy="66" r="3.5" fill="#173a67" />
+          <circle cx="73" cy="66" r="3.5" fill="#173a67" />
+          <ellipse cx="37" cy="79" rx="9" ry="5" fill="#f7a164" opacity=".8" />
+          <ellipse cx="83" cy="79" rx="9" ry="5" fill="#f7a164" opacity=".8" />
+          <path d="M49 84c4 7 9 10 15 10 6 0 11-3 15-10" fill="none" stroke="#d98263" stroke-width="3.5" stroke-linecap="round" />
+          <circle cx="26" cy="74" r="8.5" fill="#f4b689" />
+          <circle cx="94" cy="74" r="8.5" fill="#f4b689" />
+        </svg>
+      `;
+    }
+
+    function drawHand(x, activeCount, side){
+      const skin = '#f7bf95';
+      const stroke = '#2c2c2c';
+      const nail = '#ffe3ee';
+      const shade = '#e4a781';
+      const active = ['index','middle','ring','pinky','thumb'].slice(0, Math.max(0, Math.min(5, activeCount)));
+      const activeSet = new Set(active);
+
+      const palmPath = side === 'left'
+        ? `M ${x + 38} 148 Q ${x + 18} 142 ${x + 14} 114 Q ${x + 12} 92 ${x + 26} 74 Q ${x + 44} 54 ${x + 74} 56 Q ${x + 104} 58 ${x + 122} 76 Q ${x + 138} 93 ${x + 136} 118 Q ${x + 134} 144 ${x + 114} 154 Q ${x + 94} 163 ${x + 70} 162 Q ${x + 48} 161 ${x + 38} 148 Z`
+        : `M ${x + 122} 148 Q ${x + 142} 142 ${x + 146} 114 Q ${x + 148} 92 ${x + 134} 74 Q ${x + 116} 54 ${x + 86} 56 Q ${x + 56} 58 ${x + 38} 76 Q ${x + 22} 93 ${x + 24} 118 Q ${x + 26} 144 ${x + 46} 154 Q ${x + 66} 163 ${x + 90} 162 Q ${x + 112} 161 ${x + 122} 148 Z`;
+
+      const wrist = `<rect x="${x + 56}" y="140" width="48" height="34" rx="16" fill="${skin}" stroke="${stroke}" stroke-width="4" />`;
+      const palm = `<path d="${palmPath}" fill="${skin}" stroke="${stroke}" stroke-width="4" />`;
+      const palmLine = side === 'left'
+        ? `<path d="M ${x + 72} 124 Q ${x + 90} 110 ${x + 112} 122" fill="none" stroke="${shade}" stroke-width="4" stroke-linecap="round" opacity=".7" />`
+        : `<path d="M ${x + 88} 124 Q ${x + 70} 110 ${x + 48} 122" fill="none" stroke="${shade}" stroke-width="4" stroke-linecap="round" opacity=".7" />`;
+
+      const defs = [
+        { name:'index', x:x + 28, y:14, w:16, h:88 },
+        { name:'middle', x:x + 52, y:4, w:18, h:98 },
+        { name:'ring', x:x + 78, y:12, w:17, h:90 },
+        { name:'pinky', x:x + 104, y:28, w:15, h:72 }
+      ];
+
+      const fingers = defs.map(def => {
+        if(!activeSet.has(def.name)) return '';
+        return `
+          <rect x="${def.x}" y="${def.y}" width="${def.w}" height="${def.h}" rx="${def.w/2}" fill="${skin}" stroke="${stroke}" stroke-width="4" />
+          <rect x="${def.x + 2.5}" y="${def.y + 4}" width="${def.w - 5}" height="8" rx="4" fill="${nail}" stroke="#efbccf" stroke-width="1.2" />`;
+      }).join('');
+
+      let thumb = '';
+      if(activeSet.has('thumb')){
+        if(side === 'left'){
+          thumb = `
+            <rect x="${x + 116}" y="78" width="20" height="68" rx="10" fill="${skin}" stroke="${stroke}" stroke-width="4" transform="rotate(48 ${x + 126} 112)" />
+            <rect x="${x + 120}" y="82" width="12" height="8" rx="4" fill="${nail}" stroke="#efbccf" stroke-width="1.2" transform="rotate(48 ${x + 126} 112)" />`;
+        } else {
+          thumb = `
+            <rect x="${x + 24}" y="78" width="20" height="68" rx="10" fill="${skin}" stroke="${stroke}" stroke-width="4" transform="rotate(-48 ${x + 34} 112)" />
+            <rect x="${x + 28}" y="82" width="12" height="8" rx="4" fill="${nail}" stroke="#efbccf" stroke-width="1.2" transform="rotate(-48 ${x + 34} 112)" />`;
+        }
+      }
+
+      return wrist + palm + fingers + thumb + palmLine;
+    }
+
+    function handsSVG(total){
+      const leftCount = Math.min(5, Math.max(0, total));
+      const rightCount = Math.max(0, total - 5);
+      return `
+        <svg class="hands-svg" viewBox="0 0 540 180" xmlns="http://www.w3.org/2000/svg" aria-label="two hands showing ${total}">
+          ${drawHand(18, leftCount, 'left')}
+          ${drawHand(284, rightCount, 'right')}
+        </svg>
+      `;
+    }
+
+    function currentFingerDisplay(){
+      const q = state.question;
+      return Math.max(0, q.fingerNum - state.step);
+    }
+
+    function currentValue(){
+      const q = state.question;
+      if(state.step === 0) return q.start;
+      if(state.step >= q.steps) return q.answer;
+      return q.counted[state.step - 1];
+    }
+
+    function renderVisuals(){
+      headWrapEl.innerHTML = headSVG();
+      handsWrapEl.innerHTML = handsSVG(currentFingerDisplay());
+    }
+
+    function renderEquationArea(){
+      const q = state.question;
+      equationEl.textContent = q.original;
+      headNumEl.textContent = q.headNum;
+      fingerNumEl.textContent = currentFingerDisplay();
+
+      if(state.mode === 'add'){
+        helperChipEl.innerHTML = 'Bigger number in the head<span>Then count on with fingers</span>';
+        headTitleEl.textContent = 'Head number';
+        fingerTitleEl.textContent = 'Finger number';
+        headNoteEl.textContent = `The bigger number is ${q.headNum}. Start there.`;
+        fingerNoteEl.textContent = state.step === 0 ? `Show ${q.fingerNum} fingers and count on.` : `${currentFingerDisplay()} fingers are still up.`;
+      } else {
+        helperChipEl.innerHTML = 'Start number in the head<span>Then count back with fingers</span>';
+        headTitleEl.textContent = 'Start number';
+        fingerTitleEl.textContent = 'Take away';
+        headNoteEl.textContent = `Start at ${q.headNum}. Keep it in your head.`;
+        fingerNoteEl.textContent = state.step === 0 ? `Show ${q.fingerNum} fingers and count back.` : `${currentFingerDisplay()} fingers are still up.`;
+      }
+
+      renderVisuals();
+    }
+
+    function renderCoach(){
+      const q = state.question;
+      const items = state.mode === 'add'
+        ? [
+            `Look at ${q.a} + ${q.b}. Put the bigger number, ${q.headNum}, in your head.`,
+            `Show ${q.fingerNum} fingers.`,
+            `Count on ${q.fingerNum} times: ${q.counted.join(', ')}.`,
+            `Write the answer and press Check.`
+          ]
+        : [
+            `Look at ${q.a} − ${q.b}. Put ${q.headNum} in your head.`,
+            `Show ${q.fingerNum} fingers.`,
+            `Count back ${q.fingerNum} times: ${q.counted.join(', ')}.`,
+            `Write the answer and press Check.`
+          ];
+
+      coachListEl.innerHTML = items.map((text, i) => `
+        <div class="coach-item">
+          <div class="coach-num">${i + 1}</div>
+          <div class="coach-text">${text}</div>
+        </div>
+      `).join('');
+    }
+
+    function updateBubble(){
+      const q = state.question;
+      if(!state.introDone){
+        bubbleTextEl.textContent = 'Press Next to start counting!';
+        bubbleSubEl.textContent = state.mode === 'add' ? 'First, put the bigger number in your head.' : 'First, put the starting number in your head.';
+        cheerTextEl.textContent = state.mode === 'add' ? 'Ready to count on?' : 'Ready to count back?';
+        cheerSubEl.textContent = 'Press Next to hear the first instruction.';
+        return;
+      }
+
+      if(state.step === 0){
+        bubbleTextEl.textContent = state.mode === 'add' ? `Start at ${q.headNum}. Get ready to count on!` : `Start at ${q.headNum}. Get ready to count back!`;
+        bubbleSubEl.textContent = `Show ${q.fingerNum} fingers and press Next.`;
+        cheerTextEl.textContent = state.mode === 'add' ? 'Count on!' : 'Count back!';
+        cheerSubEl.textContent = 'Watch the arrows jump on the number tape.';
+        return;
+      }
+
+      if(state.step < q.steps){
+        const said = q.counted[state.step - 1];
+        bubbleTextEl.textContent = `${said}`;
+        bubbleSubEl.textContent = `${currentFingerDisplay()} fingers are still up.`;
+        cheerTextEl.textContent = `Nice! We said ${said}.`;
+        cheerSubEl.textContent = 'Keep going.';
+        return;
+      }
+
+      bubbleTextEl.textContent = `${q.answer}. Now write the answer`;
+      bubbleSubEl.textContent = 'Type it in the box and press Check.';
+      cheerTextEl.textContent = 'Can you solve it?';
+      cheerSubEl.textContent = 'Use the count to help you.';
+    }
+
+    function drawArrows(){
+      const q = state.question;
+      if(!q) return;
+      const cells = [...numberTapeEl.children];
+      const svgWidth = Math.max(numberTapeEl.scrollWidth, 1134);
+      tapeSvg.style.width = `${svgWidth}px`;
+      tapeSvg.style.height = '110px';
+      tapeSvg.setAttribute('viewBox', `0 0 ${svgWidth} 110`);
+      tapeSvg.innerHTML = `
+        <defs>
+          <marker id="arrowhead" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+            <path d="M0,0 L8,4 L0,8 z" fill="#ff5a67"></path>
+          </marker>
+        </defs>
+      `;
+
+      for(let i = 0; i < state.step; i++){
+        const fromVal = i === 0 ? q.start : q.counted[i - 1];
+        const toVal = q.counted[i];
+        const fromCell = cells[fromVal];
+        const toCell = cells[toVal];
+        if(!fromCell || !toCell) continue;
+
+        const fromX = fromCell.offsetLeft + fromCell.offsetWidth / 2;
+        const toX = toCell.offsetLeft + toCell.offsetWidth / 2;
+        const midX = (fromX + toX) / 2;
+        const baseY = 28;
+        const liftY = 4 - (i % 2) * 3;
+
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', `M ${fromX} ${baseY} Q ${midX} ${liftY} ${toX} ${baseY}`);
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', '#ff5a67');
+        path.setAttribute('stroke-width', '4');
+        path.setAttribute('stroke-linecap', 'round');
+        path.setAttribute('marker-end', 'url(#arrowhead)');
+        tapeSvg.appendChild(path);
+      }
+    }
+
+    function renderTape(){
+      const q = state.question;
+      const cells = [...numberTapeEl.children];
+      cells.forEach(cell => cell.classList.remove('start','answer','current'));
+      if(cells[q.start]) cells[q.start].classList.add('start');
+      if(cells[currentValue()]) cells[currentValue()].classList.add('current');
+      if(state.step >= q.steps && cells[q.answer]) cells[q.answer].classList.add('answer');
+      stepsTextEl.textContent = `${state.step} jump${state.step === 1 ? '' : 's'} used`;
+      drawArrows();
+
+      const currentCell = cells[currentValue()];
+      if(currentCell){
+        const tapeWrap = document.querySelector('.tape-wrap');
+        const desired = currentCell.offsetLeft - (tapeWrap.clientWidth / 2) + (currentCell.offsetWidth / 2);
+        tapeWrap.scrollLeft = Math.max(0, desired);
+      }
+    }
+
+    function launchConfetti(){
+      let overlay = document.getElementById('confettiScreen');
+      if(!overlay){
+        overlay = document.createElement('div');
+        overlay.id = 'confettiScreen';
+        overlay.style.position = 'fixed';
+        overlay.style.inset = '0';
+        overlay.style.pointerEvents = 'none';
+        overlay.style.overflow = 'hidden';
+        overlay.style.zIndex = '9999';
+        document.body.appendChild(overlay);
+      }
+
+      overlay.innerHTML = '';
+      const colors = ['#ff8fc5','#5da9ff','#35c47c','#ffd96c','#c9b6ff'];
+      for(let i = 0; i < 80; i++){
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.position = 'absolute';
+        piece.style.background = colors[i % colors.length];
+        piece.style.left = (Math.random() * 100) + '%';
+        piece.style.top = '-20px';
+        piece.style.opacity = '1';
+        piece.style.transform = `rotate(${Math.random() * 180}deg)`;
+        overlay.appendChild(piece);
+
+        const dx = Math.random() * 240 - 120;
+        const dy = window.innerHeight + 80 + Math.random() * 120;
+        piece.animate([
+          { transform:`translate(0,0) rotate(0deg)`, opacity:1 },
+          { transform:`translate(${dx}px, ${dy}px) rotate(${240 + Math.random() * 360}deg)`, opacity:0.95 },
+          { transform:`translate(${dx * 1.2}px, ${dy + 60}px) rotate(${480 + Math.random() * 360}deg)`, opacity:0 }
+        ], {
+          duration: 1800 + Math.random() * 900,
+          easing: 'cubic-bezier(.2,.7,.2,1)'
+        });
+      }
+
+      setTimeout(() => {
+        if(overlay) overlay.innerHTML = '';
+      }, 3000);
+    }
+
+    function updateButtons(){
+      const done = state.question && state.step >= state.question.steps;
+      nextBtn.disabled = state.speaking || (done && state.introDone);
+      resetBtn.disabled = state.speaking;
+      newBtn.disabled = state.speaking;
+      addBtn.disabled = state.speaking;
+      subBtn.disabled = state.speaking;
+      checkBtn.disabled = state.speaking;
+      clearAnswerBtn.disabled = state.speaking;
+    }
+
+    function playSfx(audio){
+      try{
+        audio.pause();
+        audio.currentTime = 0;
+        audio.play().catch(() => {});
+      }catch(e){}
+    }
+
+    function speak(text){
+      if(!text) return Promise.resolve();
+      if(!('speechSynthesis' in window)) return Promise.resolve();
+
+      return new Promise(resolve => {
+        let finished = false;
+        const finish = () => {
+          if(finished) return;
+          finished = true;
+          state.speaking = false;
+          updateButtons();
+          resolve();
+        };
+
+        state.speaking = true;
+        updateButtons();
+
+        try{ window.speechSynthesis.cancel(); }catch(e){}
+
+        const utter = new SpeechSynthesisUtterance(String(text));
+        utter.lang = 'en-GB';
+        utter.rate = 0.62;
+        utter.pitch = 1.08;
+        utter.volume = 1;
+
+        const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+        const femaleBritishVoice = voices.find(v => {
+          const name = (v.name || '').toLowerCase();
+          const lang = (v.lang || '').toLowerCase();
+          return lang.startsWith('en-gb') && (
+            name.includes('female') || name.includes('woman') || name.includes('susan') ||
+            name.includes('serena') || name.includes('kate') || name.includes('hazel') ||
+            name.includes('libby') || name.includes('linda') || name.includes('zira')
+          );
+        });
+        const anyBritishVoice = voices.find(v => (v.lang || '').toLowerCase().startsWith('en-gb'));
+        const anyEnglishVoice = voices.find(v => (v.lang || '').toLowerCase().startsWith('en'));
+        utter.voice = femaleBritishVoice || anyBritishVoice || anyEnglishVoice || null;
+
+        const failSafe = setTimeout(finish, Math.max(2600, String(text).length * 140));
+        utter.onend = () => { clearTimeout(failSafe); finish(); };
+        utter.onerror = () => { clearTimeout(failSafe); finish(); };
+
+        setTimeout(() => {
+          try{
+            window.speechSynthesis.speak(utter);
+            try{ window.speechSynthesis.resume(); }catch(e){}
+          }catch(e){
+            clearTimeout(failSafe);
+            finish();
+          }
+        }, 0);
+      });
+    }
+
+    function introSpeech(){
+      const q = state.question;
+      return state.mode === 'add'
+        ? `Look at ${q.a} + ${q.b}. Put the bigger number, ${q.headNum}, in your head. Show ${q.fingerNum} fingers.`
+        : `Look at ${q.a} minus ${q.b}. Put ${q.headNum} in your head. Show ${q.fingerNum} fingers.`;
+    }
+
+    function stepSpeech(){
+      const q = state.question;
+      return `${q.counted[state.step - 1]}`;
+    }
+
+    async function nextStep(){
+      if(state.speaking) return;
+
+      if(!state.introDone){
+        await speak(introSpeech());
+        state.introDone = true;
+        renderAll();
+        return;
+      }
+
+      if(state.step >= state.question.steps) return;
+
+      state.step += 1;
+      renderAll();
+      await speak(stepSpeech());
+    }
+
+    function resetAnswerUI(){
+      answerInput.value = '';
+      answerFeedback.textContent = 'Type an answer, then press Check.';
+      answerFeedback.className = 'answer-feedback';
+    }
+
+    async function checkAnswer(){
+      if(state.speaking) return;
+
+      const raw = (answerInput.value || '').trim();
+      if(raw === ''){
+        answerFeedback.textContent = 'Type an answer first.';
+        answerFeedback.className = 'answer-feedback bad';
+        playSfx(wrongSfx);
+        return;
+      }
+
+      const value = Number(raw);
+      if(!Number.isFinite(value)){
+        answerFeedback.textContent = 'Use a number.';
+        answerFeedback.className = 'answer-feedback bad';
+        playSfx(wrongSfx);
+        return;
+      }
+
+      if(value === state.question.answer){
+        answerFeedback.textContent = 'That answer is correct.';
+        answerFeedback.className = 'answer-feedback ok';
+        playSfx(correctSfx);
+        launchConfetti();
+        await speak('That answer is correct.');
+      } else {
+        answerFeedback.textContent = 'Try again.';
+        answerFeedback.className = 'answer-feedback bad';
+        playSfx(wrongSfx);
+      }
+    }
+
+    function clearAnswer(){
+      answerInput.value = '';
+      answerFeedback.textContent = 'Type an answer, then press Check.';
+      answerFeedback.className = 'answer-feedback';
+      answerInput.focus();
+    }
+
+    function renderAll(){
+      renderEquationArea();
+      renderCoach();
+      updateBubble();
+      renderTape();
+      updateButtons();
+      fitToViewport();
+    }
+
+    function newQuestion(){
+      state.question = state.mode === 'add' ? buildAddQuestion() : buildSubQuestion();
+      state.step = 0;
+      state.introDone = false;
+      resetAnswerUI();
+      renderAll();
+    }
+
+    function resetQuestion(){
+      state.step = 0;
+      state.introDone = false;
+      resetAnswerUI();
+      renderAll();
+    }
+
+    addBtn.addEventListener('click', () => {
+      if(state.speaking) return;
+      state.mode = 'add';
+      addBtn.classList.add('active-add');
+      subBtn.classList.remove('active-sub');
+      newQuestion();
+    });
+
+    subBtn.addEventListener('click', () => {
+      if(state.speaking) return;
+      state.mode = 'sub';
+      subBtn.classList.add('active-sub');
+      addBtn.classList.remove('active-add');
+      newQuestion();
+    });
+
+    nextBtn.addEventListener('click', nextStep);
+    resetBtn.addEventListener('click', resetQuestion);
+    newBtn.addEventListener('click', newQuestion);
+    checkBtn.addEventListener('click', checkAnswer);
+    clearAnswerBtn.addEventListener('click', clearAnswer);
+    answerInput.addEventListener('keydown', (e) => {
+      if(e.key === 'Enter') checkAnswer();
+    });
+    answerInput.addEventListener('input', () => {
+      answerInput.value = answerInput.value.replace(/[^0-9]/g, '');
+    });
+
+    window.addEventListener('resize', () => {
+      drawArrows();
+      fitToViewport();
+    });
+
+    makeTape();
+    newQuestion();
+  </script>
+</body>
+</html>
